@@ -1,1 +1,1 @@
-export type DemoKind = "landing" | "telegram" | "service";
+export type DemoKind = "landing" | "telegram" | "service" | "trainer";

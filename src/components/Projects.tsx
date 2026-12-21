@@ -1,97 +1,85 @@
-import type { DemoKind } from "../types";
-import { ArrowIcon } from "./ArrowIcon";
-
-const projects: { kind: DemoKind; title: string; category: string }[] = [
-  { kind: "landing", title: "SmartBerry", category: "Игровой лендинг" },
-  { kind: "telegram", title: "Расписание ТУСУР", category: "Бот + Mini App" },
-  { kind: "service", title: "Аналитика обучения", category: "Веб-сервис" },
-];
-
-function ProjectDevice({ kind }: { kind: DemoKind }) {
-  if (kind === "telegram") {
-    return (
-      <span className="showcase-telegram-preview" aria-hidden="true">
-        <img
-          className="showcase-telegram-app"
-          src="/projects/tusur-miniapp-card.png"
-          alt=""
-        />
-        <img
-          className="showcase-telegram-bot"
-          src="/projects/tusur-bot-card.png"
-          alt=""
-        />
-      </span>
-    );
-  }
-
-  return (
-    <span
-      className={
-        kind === "landing"
-          ? "showcase-laptop"
-          : "showcase-laptop showcase-laptop-service"
-      }
-      aria-hidden="true"
-    >
-      <span className="device-screen">
-        {kind === "landing" ? (
-          <img
-            className="device-shot"
-            src="/projects/smartberry-card.png"
-            alt=""
-          />
-        ) : (
-          <img
-            className="device-shot"
-            src="/projects/learning-overview.svg"
-            alt=""
-          />
-        )}
-      </span>
-      <span className="laptop-base" />
-    </span>
-  );
-}
+import { useState } from 'react';
+import { works } from '../config/works';
+import type { DemoKind } from '../types';
+import { ArrowIcon } from './ArrowIcon';
+import './Projects.css';
 
 export function Projects({ onOpen }: { onOpen: (kind: DemoKind) => void }) {
+  const [index, setIndex] = useState(0);
+  const work = works[index];
+
   return (
     <section
-      id="work"
-      className="work section slide showcase"
-      aria-labelledby="work-title"
+      id='work'
+      className='work section slide'
+      aria-labelledby='work-title'
     >
-      <div className="wrap">
-        <div className="showcase-heading">
-          <h2 id="work-title">Примеры наших работ.</h2>
-          <p>Три формата. Три разных задачи.</p>
-        </div>
-        <div className="showcase-grid">
-          {projects.map((project) => (
-            <article className="showcase-card" key={project.kind}>
-              <button
-                className="showcase-open"
-                type="button"
-                onClick={() => onOpen(project.kind)}
-                aria-label={`Подробнее: ${project.title}`}
-              >
-                <span
-                  className={`showcase-stage showcase-stage-${project.kind}`}
+      <div className='wrap'>
+        <header className='works-header'>
+          <h2 id='work-title'>Примеры наших работ.</h2>
+        </header>
+
+        <div className='works-layout'>
+          <ul className='works-list' aria-label='Проекты'>
+            {works.map((item, position) => (
+              <li key={item.kind}>
+                <button
+                  type='button'
+                  aria-current={index === position ? 'true' : undefined}
+                  onClick={() => setIndex(position)}
                 >
-                  <ProjectDevice kind={project.kind} />
-                </span>
-                <span className="showcase-caption">
-                  <span>
-                    <small>{project.category}</small>
-                    <span className="showcase-caption-title">
-                      <strong>{project.title}</strong>
-                      <ArrowIcon />
-                    </span>
-                  </span>
-                </span>
-              </button>
-            </article>
-          ))}
+                  <small>{item.type}</small>
+                  <span>{item.title}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+
+          <article className='works-view' aria-label={work.title}>
+            <span className='works-announcement' role='status'>
+              {work.title}, проект {index + 1} из {works.length}
+            </span>
+            <div className='works-preview'>
+              {works.map((item, position) => (
+                <div
+                  className={`works-frame works-frame-${item.kind}`}
+                  key={item.kind}
+                  aria-hidden={position !== index}
+                >
+                  {item.previews.map(({ src, alt }) => (
+                    <img key={src} src={src} alt={alt} decoding='async' />
+                  ))}
+                </div>
+              ))}
+            </div>
+
+            <div className='works-summaries'>
+              {works.map((item, position) => (
+                <dl
+                  className='works-summary'
+                  key={item.kind}
+                  aria-hidden={position !== index}
+                >
+                  <div>
+                    <dt>Задача</dt>
+                    <dd>{item.task}</dd>
+                  </div>
+                  <div>
+                    <dt>Что сделали</dt>
+                    <dd>{item.solution}</dd>
+                  </div>
+                </dl>
+              ))}
+            </div>
+            <button
+              type='button'
+              className='works-details'
+              aria-label={`Подробнее о проекте «${work.title}»`}
+              onClick={() => onOpen(work.kind)}
+            >
+              Подробнее <ArrowIcon />
+            </button>
+          </article>
         </div>
       </div>
     </section>

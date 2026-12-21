@@ -17,8 +17,6 @@ export function App() {
   const finishLoading = useCallback(() => setLoaded(true), []);
 
   useEffect(() => {
-    console.log('test');
-
     if (!loaded) return;
 
     const images: HTMLImageElement[] = [];
@@ -49,7 +47,7 @@ export function App() {
       preloadVideo ?
         window.setTimeout(() => {
           video = document.createElement('video');
-          video.preload = 'auto';
+          video.preload = 'metadata';
           video.muted = true;
           video.src = '/projects/smartberry-scroll.mp4';
           video.load();
