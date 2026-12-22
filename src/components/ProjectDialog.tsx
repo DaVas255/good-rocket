@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowIcon } from "./ArrowIcon";
+import { LaptopFrame } from "./LaptopFrame";
 import { works } from "../config/works";
 import type { DemoKind } from "../types";
 
@@ -28,25 +29,20 @@ const projectStories = {
 
 const trainerScreens = [
   {
-    src: "/projects/sonya-home.png",
+    src: "/projects/trainer-home.png",
     alt: "Главный экран сайта Софии Стародубцевой",
   },
-  { src: "/projects/sonya-about.png", alt: "Раздел о тренере" },
+  { src: "/projects/trainer-about.png", alt: "Раздел о тренере" },
   {
-    src: "/projects/sonya-prices.png",
+    src: "/projects/trainer-prices.png",
     alt: "Раздел с форматами занятий и ценами",
   },
-  { src: "/projects/sonya-contacts.png", alt: "Раздел с контактами тренера" },
+  { src: "/projects/trainer-results.png", alt: "Результаты клиентов" },
+  {
+    src: "/projects/trainer-contacts.png",
+    alt: "Раздел с контактами тренера",
+  },
 ] as const;
-
-function LaptopFrame({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="featured-laptop">
-      <div className="featured-laptop-display">{children}</div>
-      <div className="featured-laptop-base" aria-hidden="true" />
-    </div>
-  );
-}
 
 export function ProjectDialog({
   kind,
@@ -186,7 +182,7 @@ export function ProjectDialog({
         </div>
         <div className="featured-project-media">
           {kind === "landing" ? (
-            <LaptopFrame>
+            <LaptopFrame className="laptop--wide">
               <video
                 ref={videoRef}
                 src="/projects/smartberry-scroll.mp4"
@@ -210,7 +206,7 @@ export function ProjectDialog({
               ))}
             </div>
           ) : kind === "trainer" ? (
-            <LaptopFrame>
+            <LaptopFrame className="laptop--wide">
               <div className="featured-project-gallery">
                 <div className="featured-project-screen">
                   {trainerScreens.map((screen, position) => (

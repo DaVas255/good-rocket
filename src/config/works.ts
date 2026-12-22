@@ -65,7 +65,7 @@ export const works: readonly Work[] = [
       "Сайт с историей тренера, программами и ценами, результатами клиентов и прямой ссылкой для записи.",
     previews: [
       {
-        src: "/projects/sonya-home.png",
+        src: "/projects/trainer-home.png",
         alt: "Главный экран сайта персонального тренера Софии Стародубцевой",
       },
     ],
