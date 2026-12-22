@@ -10,6 +10,14 @@
   --laptop-ratio: 16 / 9;
 }
 
+.laptop--learning {
+  --laptop-ratio: 1905 / 1080;
+}
+
+.laptop--learning .laptop__screen {
+  background: #f4f6fb;
+}
+
 .laptop__shadow {
   position: absolute;
   left: 6%;

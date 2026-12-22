@@ -3,6 +3,7 @@ import type { DemoKind } from "../types";
 type Work = {
   kind: DemoKind;
   title: string;
+  navTitle?: string;
   type: string;
   task: string;
   solution: string;
@@ -19,7 +20,7 @@ export const works: readonly Work[] = [
       "Собрали игры на одном лендинге. Их можно запустить прямо на сайте.",
     previews: [
       {
-        src: "/projects/smartberry.png",
+        src: "/projects/smartberry-preview.png",
         alt: "Главный экран сайта SmartBerry",
       },
     ],
@@ -51,8 +52,8 @@ export const works: readonly Work[] = [
       "Подключили данные Moodle и собрали сводку с графиком активности и таблицей курсов.",
     previews: [
       {
-        src: "/projects/learning-overview.svg",
-        alt: "Сводка, график активности и таблица курсов",
+        src: "/projects/learning-overview.png",
+        alt: "Дашборд Moodle Insight с показателями и графиком активности",
       },
     ],
   },
@@ -65,9 +66,23 @@ export const works: readonly Work[] = [
       "Сайт с историей тренера, программами и ценами, результатами клиентов и прямой ссылкой для записи.",
     previews: [
       {
-        src: "/projects/trainer-home.png",
+        src: "/projects/trainer-preview.png",
         alt: "Главный экран сайта персонального тренера Софии Стародубцевой",
       },
+    ],
+  },
+  {
+    kind: "wedding",
+    title: "Свадебное приглашение",
+    navTitle: "Свадьба",
+    type: "Мобильный сайт",
+    task: "Дополнить приглашения QR-кодом с подробной информацией для гостей.",
+    solution:
+      "Создали мобильный сайт, где гости находят дату, место, программу, свой столик и анкету.",
+    previews: [
+      { src: "/projects/wedding-date.png", alt: "Приглашение и дата свадьбы" },
+      { src: "/projects/wedding-program.png", alt: "Программа свадебного дня" },
+      { src: "/projects/wedding-details.png", alt: "Рассадка, цветовая палитра и анкета" },
     ],
   },
 ];

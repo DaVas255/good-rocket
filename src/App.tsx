@@ -5,7 +5,7 @@ import { About } from './components/About';
 import { Contact, DEFAULT_PROJECT_MESSAGE } from './components/Contact';
 import { Footer } from './components/Footer';
 import { ProjectDialog } from './components/ProjectDialog';
-import { AmbientFlow } from './components/AmbientFlow';
+import { SlideBackground } from './components/SlideBackground';
 import { PageLoader } from './components/PageLoader';
 import { SlideNavigation } from './components/SlideNavigation';
 import type { DemoKind } from './types';
@@ -13,6 +13,7 @@ import type { DemoKind } from './types';
 export function App() {
   const [demo, setDemo] = useState<DemoKind | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [slide, setSlide] = useState(0);
   const [message, setMessage] = useState(DEFAULT_PROJECT_MESSAGE);
   const finishLoading = useCallback(() => setLoaded(true), []);
 
@@ -25,7 +26,7 @@ export function App() {
         '/projects/smartberry.png',
         '/projects/tusur-bot.jpg',
         '/projects/tusur-miniapp.jpg',
-        '/projects/learning-course.svg',
+        '/projects/learning-course.png',
       ].forEach((src) => {
         const image = new Image();
         image.decoding = 'async';
@@ -71,8 +72,8 @@ export function App() {
         <a className='skip' href='#main'>
           Перейти к содержимому
         </a>
-        <AmbientFlow />
-        <SlideNavigation />
+        <SlideBackground slide={slide} />
+        <SlideNavigation onSlideChange={setSlide} />
         <main id='main'>
           <Hero />
           <Projects onOpen={setDemo} />

@@ -25,6 +25,11 @@ const projectStories = {
     description:
       "Для персонального тренера Софии Стародубцевой создали сайт с ярким первым экраном, рассказом о спортивном опыте, форматами занятий, ценами и результатами клиентов. Посетитель может сразу перейти к записи.",
   },
+  wedding: {
+    heading: "Приглашение, которое всегда под рукой.",
+    description:
+      "В приглашениях для гостей разместили QR-код. Он ведёт на мобильный сайт с подробной информацией о свадьбе: датой и местом, программой дня, рассадкой и анкетой о предпочтениях.",
+  },
 } satisfies Record<DemoKind, { heading: string; description: string }>;
 
 const trainerScreens = [
@@ -44,6 +49,17 @@ const trainerScreens = [
   },
 ] as const;
 
+const serviceScreens = [
+  {
+    src: "/projects/learning-overview.png",
+    alt: "Дашборд Moodle Insight с показателями и графиком активности",
+  },
+  {
+    src: "/projects/learning-course.png",
+    alt: "Аналитика курса «Базы данных»: прохождение разделов и результаты заданий",
+  },
+] as const;
+
 export function ProjectDialog({
   kind,
   onClose,
@@ -55,14 +71,27 @@ export function ProjectDialog({
   const videoRef = useRef<HTMLVideoElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
   const scrollYRef = useRef<number | null>(null);
-  const [serviceView, setServiceView] = useState<"overview" | "course">(
-    "overview",
-  );
+  const [serviceScreen, setServiceScreen] = useState(0);
   const [trainerScreen, setTrainerScreen] = useState(0);
+  const [weddingScreen, setWeddingScreen] = useState(1);
+  useEffect(() => {
+    if (kind !== "service") return;
+    const timer = window.setInterval(() => {
+      setServiceScreen((current) => (current + 1) % serviceScreens.length);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [kind]);
   useEffect(() => {
     if (kind !== "trainer") return;
     const timer = window.setInterval(() => {
       setTrainerScreen((current) => (current + 1) % trainerScreens.length);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [kind]);
+  useEffect(() => {
+    if (kind !== "wedding") return;
+    const timer = window.setInterval(() => {
+      setWeddingScreen((current) => (current === 1 ? 2 : 1));
     }, 4500);
     return () => window.clearInterval(timer);
   }, [kind]);
@@ -125,7 +154,7 @@ export function ProjectDialog({
   return (
     <dialog
       ref={ref}
-      className={`project-dialog-featured${kind !== "telegram" ? " project-dialog-desktop" : ""}`}
+      className={`project-dialog-featured${kind === "landing" || kind === "service" || kind === "trainer" ? " project-dialog-desktop" : ""}`}
       tabIndex={-1}
       aria-labelledby="dialog-title"
       onCancel={(event) => {
@@ -205,6 +234,30 @@ export function ProjectDialog({
                 </div>
               ))}
             </div>
+          ) : kind === "wedding" ? (
+            <div className="featured-project-phones" aria-label="Экраны свадебного приглашения">
+              {project?.previews[0] && (
+                <div className="featured-iphone">
+                  <div className="featured-iphone-screen">
+                    <img src={project.previews[0].src} alt={project.previews[0].alt} width={379} height={820} />
+                  </div>
+                </div>
+              )}
+              {project?.previews[weddingScreen] && (
+                <div className="featured-iphone">
+                  <div className="featured-iphone-screen">
+                    <img
+                      className="featured-wedding-image"
+                      key={project.previews[weddingScreen].src}
+                      src={project.previews[weddingScreen].src}
+                      alt={project.previews[weddingScreen].alt}
+                      width={379}
+                      height={820}
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
           ) : kind === "trainer" ? (
             <LaptopFrame className="laptop--wide">
               <div className="featured-project-gallery">
@@ -221,39 +274,20 @@ export function ProjectDialog({
               </div>
             </LaptopFrame>
           ) : (
-            <>
-              <LaptopFrame>
-                <img
-                  className="featured-project-service"
-                  src={`/projects/learning-${serviceView}.svg`}
-                  alt={
-                    serviceView === "overview"
-                      ? "Сводка, график активности, статусы заданий и таблица курсов"
-                      : "Показатели отдельного курса, график выполнения и таблица заданий"
-                  }
-                />
-              </LaptopFrame>
-              <div
-                className="service-view-switch"
-                role="group"
-                aria-label="Экраны сервиса"
-              >
-                <button
-                  type="button"
-                  aria-pressed={serviceView === "overview"}
-                  onClick={() => setServiceView("overview")}
-                >
-                  Общий обзор
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={serviceView === "course"}
-                  onClick={() => setServiceView("course")}
-                >
-                  Отдельный курс
-                </button>
+            <LaptopFrame className="laptop--learning">
+              <div className="featured-project-gallery">
+                <div className="featured-project-screen featured-project-screen--service">
+                  {serviceScreens.map((screen, position) => (
+                    <img
+                      key={screen.src}
+                      src={screen.src}
+                      alt={screen.alt}
+                      aria-hidden={position !== serviceScreen}
+                    />
+                  ))}
+                </div>
               </div>
-            </>
+            </LaptopFrame>
           )}
         </div>
       </div>

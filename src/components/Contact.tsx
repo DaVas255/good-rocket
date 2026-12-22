@@ -50,7 +50,6 @@ export function Contact({ message, onMessageChange }: Props) {
             id='project-message'
             rows={4}
             value={message}
-            style={{ resize: 'none' }}
             onChange={(event) => {
               onMessageChange(event.target.value);
               setFeedback('');

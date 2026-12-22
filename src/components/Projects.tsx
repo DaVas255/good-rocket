@@ -29,7 +29,7 @@ export function Projects({ onOpen }: { onOpen: (kind: DemoKind) => void }) {
                   onClick={() => setIndex(position)}
                 >
                   <small>{item.type}</small>
-                  <span>{item.title}</span>
+                  <span>{item.navTitle ?? item.title}</span>
                 </button>
               </li>
             ))}
@@ -39,19 +39,30 @@ export function Projects({ onOpen }: { onOpen: (kind: DemoKind) => void }) {
             <span className='works-announcement' role='status'>
               {work.title}, проект {index + 1} из {works.length}
             </span>
-            <div className='works-preview'>
+            <div className={`works-preview works-preview--${work.kind}`}>
               {works.map((item, position) => (
                 <div
                   className={`works-frame works-frame-${item.kind}`}
                   key={item.kind}
                   aria-hidden={position !== index}
                 >
-                  {item.previews.map(({ src, alt }) => (
-                    <img key={src} src={src} alt={alt} decoding='async' />
-                  ))}
+                  {item.previews
+                    .slice(0, item.kind === 'wedding' ? 2 : item.previews.length)
+                    .map(({ src, alt }) => (
+                      <img key={src} src={src} alt={alt} decoding='async' />
+                    ))}
                 </div>
               ))}
             </div>
+
+            <button
+              type='button'
+              className='works-details'
+              aria-label={`Подробнее о проекте «${work.title}»`}
+              onClick={() => onOpen(work.kind)}
+            >
+              Подробнее <ArrowIcon />
+            </button>
 
             <div className='works-summaries'>
               {works.map((item, position) => (
@@ -71,14 +82,6 @@ export function Projects({ onOpen }: { onOpen: (kind: DemoKind) => void }) {
                 </dl>
               ))}
             </div>
-            <button
-              type='button'
-              className='works-details'
-              aria-label={`Подробнее о проекте «${work.title}»`}
-              onClick={() => onOpen(work.kind)}
-            >
-              Подробнее <ArrowIcon />
-            </button>
           </article>
         </div>
       </div>

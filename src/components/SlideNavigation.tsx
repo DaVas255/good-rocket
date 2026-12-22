@@ -7,7 +7,11 @@ const slides = [
   { id: "contact", label: "Контакты" },
 ];
 
-export function SlideNavigation() {
+export function SlideNavigation({
+  onSlideChange,
+}: {
+  onSlideChange: (index: number) => void;
+}) {
   const [active, setActive] = useState(slides[0].id);
   const activeRef = useRef(0);
 
@@ -19,6 +23,7 @@ export function SlideNavigation() {
       if (next === activeRef.current) return;
       activeRef.current = next;
       setActive(slides[next].id);
+      onSlideChange(next);
       const reducedMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
       ).matches;
@@ -103,6 +108,7 @@ export function SlideNavigation() {
     window.addEventListener("touchend", onTouchEnd, { passive: true });
     window.addEventListener("hashchange", onHash);
     window.addEventListener("slide:navigate", onNavigate);
+    onHash();
     return () => {
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("keydown", onKey);
@@ -111,7 +117,7 @@ export function SlideNavigation() {
       window.removeEventListener("hashchange", onHash);
       window.removeEventListener("slide:navigate", onNavigate);
     };
-  }, []);
+  }, [onSlideChange]);
 
   return (
     <nav className="slide-nav" aria-label="Навигация по слайдам">
@@ -126,6 +132,7 @@ export function SlideNavigation() {
             const index = slides.findIndex((slide) => slide.id === id);
             activeRef.current = index;
             setActive(id);
+            onSlideChange(index);
             const reducedMotion = window.matchMedia(
               "(prefers-reduced-motion: reduce)",
             ).matches;

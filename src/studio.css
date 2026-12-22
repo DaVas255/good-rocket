@@ -260,6 +260,20 @@ a {
   outline-offset: 4px;
 }
 
+a:focus,
+a:focus-visible {
+  outline: none;
+}
+
+a:focus-visible {
+  text-decoration-color: currentColor;
+}
+
+img {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 #root {
   position: relative;
   min-height: 100svh;
@@ -282,27 +296,14 @@ main,
   z-index: 1;
 }
 
-.ambient-flow {
+.slide-background {
   position: fixed;
   z-index: 0;
   inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.ambient-flow canvas {
   display: block;
   width: 100%;
   height: 100%;
-}
-
-.ambient-flow::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at center,
-      rgb(25 26 24 / 54%),
-      transparent 72%);
+  pointer-events: none;
 }
 
 .skip {
@@ -532,7 +533,7 @@ h3 {
   display: block;
   width: 100%;
   min-height: 150px;
-  resize: vertical;
+  resize: none;
   padding: 16px;
   color: var(--light);
   background: #232421;
@@ -541,6 +542,8 @@ h3 {
   font-size: 16px;
   line-height: 1.65;
   caret-color: var(--accent);
+  scrollbar-width: thin;
+  scrollbar-color: rgb(242 240 233 / 30%) transparent;
 }
 
 .contact-card textarea::placeholder {
@@ -554,15 +557,11 @@ h3 {
 }
 
 .copy-feedback {
+  display: block;
   min-height: 3.2em;
   margin-top: 14px;
-  color: #d0d0ca;
-  font-size: 14px;
-}
-
-.copy-feedback {
-  display: block;
   color: var(--light);
+  font-size: 14px;
 }
 
 .footer {
@@ -695,15 +694,6 @@ h3 {
 
   body {
     font-size: 17px;
-  }
-
-  .slide-nav {
-    right: 2px;
-  }
-
-  .slide-dot {
-    width: 40px;
-    height: 40px;
   }
 
   h2 {
@@ -997,6 +987,7 @@ h3 {
   background: transparent;
   border: 0;
   scrollbar-width: thin;
+  scrollbar-color: rgb(242 240 233 / 28%) transparent;
 }
 
 .project-dialog-featured:focus {
@@ -1082,15 +1073,14 @@ h3 {
   min-height: 44px;
   align-items: center;
   gap: 14px;
-  color: var(--light);
+  color: var(--accent);
   border-bottom: 1px solid var(--accent);
   font-size: 16px;
   text-decoration: none;
 }
 
-.featured-project-link:hover,
-.featured-project-link .arrow-icon {
-  color: var(--accent);
+.featured-project-link:hover {
+  opacity: 0.75;
 }
 
 .featured-project-gallery {
@@ -1125,6 +1115,16 @@ h3 {
   visibility: visible;
   opacity: 1;
   transition-delay: 0s;
+}
+
+.featured-project-screen--service,
+.featured-project-screen--service img {
+  background: #f4f6fb;
+}
+
+.featured-project-screen--service img {
+  object-fit: contain;
+  object-position: center;
 }
 
 @media (min-width: 761px) {
@@ -1222,36 +1222,21 @@ h3 {
   background: rgb(255 255 255 / 80%);
 }
 
-.service-view-switch {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0 22px;
-  margin-top: 8px;
+.featured-wedding-image {
+  animation: wedding-screen-in 450ms ease-out;
 }
 
-.service-view-switch button {
-  min-height: 44px;
-  padding: 0;
-  color: var(--light-muted);
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid transparent;
-  font: inherit;
-  font-size: 14px;
-  cursor: pointer;
+@keyframes wedding-screen-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
-.service-view-switch button:hover,
-.service-view-switch button[aria-pressed="true"] {
-  color: var(--light);
-}
-
-.service-view-switch button[aria-pressed="true"] {
-  border-bottom-color: var(--accent);
-}
-
-.project-dialog-featured :is(button, a, video):focus-visible {
+.project-dialog-featured :is(button, video):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
@@ -1277,6 +1262,7 @@ h3 {
   .featured-project-phones {
     width: min(100%, 560px);
   }
+
 }
 
 @media (max-width: 480px) {
@@ -1629,8 +1615,27 @@ h3 {
 }
 
 @media (max-width: 760px) {
+  .slide-nav {
+    top: auto;
+    right: 50%;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    flex-direction: row;
+    padding: 2px 6px;
+    transform: translateX(50%);
+    border: 1px solid rgb(242 240 233 / 16%);
+    border-radius: 999px;
+    background: rgb(25 26 24 / 88%);
+    backdrop-filter: blur(12px);
+  }
+
+  .slide-dot {
+    width: 44px;
+    height: 40px;
+  }
+
   .slide-contact {
     display: block;
+    padding-bottom: max(72px, calc(env(safe-area-inset-bottom) + 64px));
   }
 
   .slide-contact .contact {
@@ -1666,6 +1671,16 @@ h3 {
 }
 
 @media (max-width: 560px) {
+  .contact-direct a {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    padding-block: 12px;
+  }
+
+  .contact-card textarea {
+    min-height: 180px;
+  }
+
   .hero h1 {
     font-size: clamp(31px, 9.3vw, 49px);
   }
