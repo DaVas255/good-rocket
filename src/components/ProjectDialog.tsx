@@ -34,28 +34,28 @@ const projectStories = {
 
 const trainerScreens = [
   {
-    src: "/projects/trainer-home.png",
+    src: "/projects/trainer-home.webp",
     alt: "Главный экран сайта Софии Стародубцевой",
   },
-  { src: "/projects/trainer-about.png", alt: "Раздел о тренере" },
+  { src: "/projects/trainer-about.webp", alt: "Раздел о тренере" },
   {
-    src: "/projects/trainer-prices.png",
+    src: "/projects/trainer-prices.webp",
     alt: "Раздел с форматами занятий и ценами",
   },
-  { src: "/projects/trainer-results.png", alt: "Результаты клиентов" },
+  { src: "/projects/trainer-results.webp", alt: "Результаты клиентов" },
   {
-    src: "/projects/trainer-contacts.png",
+    src: "/projects/trainer-contacts.webp",
     alt: "Раздел с контактами тренера",
   },
 ] as const;
 
 const serviceScreens = [
   {
-    src: "/projects/learning-overview.png",
+    src: "/projects/learning-overview.webp",
     alt: "Дашборд Moodle Insight с показателями и графиком активности",
   },
   {
-    src: "/projects/learning-course.png",
+    src: "/projects/learning-course.webp",
     alt: "Аналитика курса «Базы данных»: прохождение разделов и результаты заданий",
   },
 ] as const;
@@ -215,7 +215,7 @@ export function ProjectDialog({
               <video
                 ref={videoRef}
                 src="/projects/smartberry-scroll.mp4"
-                poster="/projects/smartberry.png"
+                poster="/projects/smartberry.webp"
                 preload="metadata"
                 aria-label="Прокрутка сайта SmartBerry"
                 autoPlay

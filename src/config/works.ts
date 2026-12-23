@@ -20,7 +20,7 @@ export const works: readonly Work[] = [
       "Собрали игры на одном лендинге. Их можно запустить прямо на сайте.",
     previews: [
       {
-        src: "/projects/smartberry-preview.png",
+        src: "/projects/smartberry-preview.webp",
         alt: "Главный экран сайта SmartBerry",
       },
     ],
@@ -34,11 +34,11 @@ export const works: readonly Work[] = [
       "Бот присылает расписание на день. В Mini App можно посмотреть пары и выбрать время рассылки.",
     previews: [
       {
-        src: "/projects/tusur-bot.jpg",
+        src: "/projects/tusur-bot.webp",
         alt: "Сообщение бота с расписанием группы",
       },
       {
-        src: "/projects/tusur-miniapp.jpg",
+        src: "/projects/tusur-miniapp.webp",
         alt: "Расписание по дням в Mini App",
       },
     ],
@@ -52,7 +52,7 @@ export const works: readonly Work[] = [
       "Подключили данные Moodle и собрали сводку с графиком активности и таблицей курсов.",
     previews: [
       {
-        src: "/projects/learning-overview.png",
+        src: "/projects/learning-overview.webp",
         alt: "Дашборд Moodle Insight с показателями и графиком активности",
       },
     ],
@@ -66,7 +66,7 @@ export const works: readonly Work[] = [
       "Сайт с историей тренера, программами и ценами, результатами клиентов и прямой ссылкой для записи.",
     previews: [
       {
-        src: "/projects/trainer-preview.png",
+        src: "/projects/trainer-preview.webp",
         alt: "Главный экран сайта персонального тренера Софии Стародубцевой",
       },
     ],
@@ -80,9 +80,9 @@ export const works: readonly Work[] = [
     solution:
       "Создали мобильный сайт, где гости находят дату, место, программу, свой столик и анкету.",
     previews: [
-      { src: "/projects/wedding-date.png", alt: "Приглашение и дата свадьбы" },
-      { src: "/projects/wedding-program.png", alt: "Программа свадебного дня" },
-      { src: "/projects/wedding-details.png", alt: "Рассадка, цветовая палитра и анкета" },
+      { src: "/projects/wedding-date.webp", alt: "Приглашение и дата свадьбы" },
+      { src: "/projects/wedding-program.webp", alt: "Программа свадебного дня" },
+      { src: "/projects/wedding-details.webp", alt: "Рассадка, цветовая палитра и анкета" },
     ],
   },
 ];

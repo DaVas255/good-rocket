@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const slides = [
   { id: "home", label: "Главная" },
@@ -7,55 +7,98 @@ const slides = [
   { id: "contact", label: "Контакты" },
 ];
 
+const isBlocked = () =>
+  document.body.classList.contains("dialog-open") ||
+  document.body.classList.contains("loader-open");
+
+const slideIndexOf = (target: EventTarget | null) =>
+  target instanceof Element
+    ? slides.findIndex(({ id }) => target.closest(`#${id}`))
+    : -1;
+
+// Есть ли под указателем область (поле ввода, сам слайд), которую ещё можно прокрутить
+function canScrollInside(target: EventTarget | null, direction: number) {
+  let element = target instanceof Element ? target : null;
+  while (element) {
+    if (
+      element.scrollHeight > element.clientHeight + 2 &&
+      ["auto", "scroll"].includes(getComputedStyle(element).overflowY)
+    ) {
+      const hasRoom =
+        direction > 0
+          ? element.scrollTop + element.clientHeight < element.scrollHeight - 2
+          : element.scrollTop > 2;
+      if (hasRoom) return true;
+    }
+    if (element.classList.contains("slide")) break;
+    element = element.parentElement;
+  }
+  return false;
+}
+
 export function SlideNavigation({
   onSlideChange,
 }: {
   onSlideChange: (index: number) => void;
 }) {
-  const [active, setActive] = useState(slides[0].id);
+  const [active, setActive] = useState(0);
   const activeRef = useRef(0);
+  const lockedUntilRef = useRef(0);
 
-  useEffect(() => {
-    let lockedUntil = 0;
-    let touchY = 0;
-    const goTo = (index: number) => {
-      const next = Math.max(0, Math.min(slides.length - 1, index));
-      if (next === activeRef.current) return;
-      activeRef.current = next;
-      setActive(slides[next].id);
-      onSlideChange(next);
+  const markActive = useCallback(
+    (index: number) => {
+      if (index === activeRef.current) return;
+      activeRef.current = index;
+      setActive(index);
+      onSlideChange(index);
+    },
+    [onSlideChange],
+  );
+
+  const goTo = useCallback(
+    (index: number) => {
       const reducedMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
       ).matches;
-      document.getElementById(slides[next].id)?.scrollIntoView({
+      markActive(index);
+      document.getElementById(slides[index].id)?.scrollIntoView({
         behavior: reducedMotion ? "instant" : "smooth",
       });
-      lockedUntil = performance.now() + (reducedMotion ? 250 : 750);
-    };
-    const canAdvance = (target: EventTarget | null, direction: number) => {
-      const slide =
-        target instanceof Element
-          ? target.closest<HTMLElement>(".slide")
-          : null;
-      if (!slide || slide.scrollHeight <= slide.clientHeight + 2) return true;
-      return direction > 0
-        ? slide.scrollTop + slide.clientHeight >= slide.scrollHeight - 2
-        : slide.scrollTop <= 2;
+      lockedUntilRef.current = performance.now() + (reducedMotion ? 250 : 750);
+    },
+    [markActive],
+  );
+
+  useEffect(() => {
+    let touch: { x: number; y: number; up: boolean; down: boolean } | null =
+      null;
+    let lastWheel = 0;
+    let scrolledInside = false;
+    let scrollTimer = 0;
+
+    const step = (direction: number) => {
+      if (performance.now() < lockedUntilRef.current) return;
+      const next = activeRef.current + direction;
+      if (next >= 0 && next < slides.length) goTo(next);
     };
     const onWheel = (event: WheelEvent) => {
-      if (document.body.classList.contains("dialog-open")) return;
+      if (isBlocked()) return;
       const direction = Math.sign(event.deltaY);
-      if (
-        !direction ||
-        Math.abs(event.deltaY) < 4 ||
-        !canAdvance(event.target, direction)
-      )
+      if (!direction) return;
+      const now = performance.now();
+      if (now - lastWheel > 200) scrolledInside = false;
+      lastWheel = now;
+      if (canScrollInside(event.target, direction)) {
+        scrolledInside = true;
         return;
+      }
+      if (Math.abs(event.deltaY) < 4) return;
       event.preventDefault();
-      if (performance.now() >= lockedUntil) goTo(activeRef.current + direction);
+      // Жест, который докрутил содержимое до края, слайд не переключает
+      if (!scrolledInside) step(direction);
     };
     const onKey = (event: KeyboardEvent) => {
-      if (document.body.classList.contains("dialog-open")) return;
+      if (isBlocked()) return;
       if (
         event.target instanceof Element &&
         event.target.closest("input, textarea, button, a, [contenteditable]")
@@ -66,31 +109,74 @@ export function SlideNavigation({
         : ["ArrowUp", "PageUp"].includes(event.key)
           ? -1
           : 0;
-      if (direction || event.key === "Home" || event.key === "End") {
+      if (direction) {
         event.preventDefault();
-        goTo(
-          event.key === "Home"
-            ? 0
-            : event.key === "End"
-              ? slides.length - 1
-              : activeRef.current + direction,
-        );
+        const next = activeRef.current + direction;
+        if (next >= 0 && next < slides.length) goTo(next);
+      } else if (event.key === "Home" || event.key === "End") {
+        event.preventDefault();
+        goTo(event.key === "Home" ? 0 : slides.length - 1);
       }
     };
     const onTouchStart = (event: TouchEvent) => {
-      if (document.body.classList.contains("dialog-open")) return;
-      touchY = event.touches[0]?.clientY ?? 0;
+      const point = event.touches[0];
+      touch =
+        isBlocked() || event.touches.length !== 1
+          ? null
+          : {
+              x: point.clientX,
+              y: point.clientY,
+              up: !canScrollInside(event.target, -1),
+              down: !canScrollInside(event.target, 1),
+            };
     };
     const onTouchEnd = (event: TouchEvent) => {
-      if (document.body.classList.contains("dialog-open")) return;
-      const delta = touchY - (event.changedTouches[0]?.clientY ?? touchY);
-      if (
-        Math.abs(delta) > 55 &&
-        canAdvance(event.target, Math.sign(delta)) &&
-        performance.now() >= lockedUntil
-      ) {
-        goTo(activeRef.current + Math.sign(delta));
-      }
+      const start = touch;
+      touch = null;
+      if (!start || isBlocked()) return;
+      const point = event.changedTouches[0];
+      const dx = start.x - point.clientX;
+      const dy = start.y - point.clientY;
+      if (Math.abs(dy) <= 55 || Math.abs(dy) <= Math.abs(dx)) return;
+      if (dy > 0 ? start.down : start.up) step(Math.sign(dy));
+    };
+    // Повторный клик по ссылке с тем же хешем не вызывает hashchange
+    const onClick = (event: MouseEvent) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const link =
+        event.target instanceof Element
+          ? event.target.closest('a[href^="#"]')
+          : null;
+      const index = slides.findIndex(
+        ({ id }) => `#${id}` === link?.getAttribute("href"),
+      );
+      if (index >= 0) goTo(index);
+    };
+    const onFocus = (event: FocusEvent) => {
+      if (isBlocked()) return;
+      const index = slideIndexOf(event.target);
+      if (index >= 0 && index !== activeRef.current) goTo(index);
+    };
+    // Прокрутка могла пройти в обход goTo: якорь, «Назад», поиск по странице
+    const onScroll = () => {
+      window.clearTimeout(scrollTimer);
+      scrollTimer = window.setTimeout(() => {
+        if (isBlocked()) return;
+        const offsets = slides.map(({ id }) =>
+          Math.abs(
+            document.getElementById(id)?.getBoundingClientRect().top ??
+              Infinity,
+          ),
+        );
+        markActive(offsets.indexOf(Math.min(...offsets)));
+      }, 150);
+    };
+    const onResize = () => {
+      if (isBlocked() || document.activeElement instanceof HTMLTextAreaElement)
+        return;
+      document
+        .getElementById(slides[activeRef.current].id)
+        ?.scrollIntoView({ behavior: "instant" });
     };
     const onHash = () => {
       const index = slides.findIndex(({ id }) => `#${id}` === location.hash);
@@ -102,44 +188,39 @@ export function SlideNavigation({
       );
       if (index >= 0) goTo(index);
     };
-    window.addEventListener("wheel", onWheel, { passive: false });
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("touchstart", onTouchStart, { passive: true });
-    window.addEventListener("touchend", onTouchEnd, { passive: true });
-    window.addEventListener("hashchange", onHash);
-    window.addEventListener("slide:navigate", onNavigate);
+
+    const controller = new AbortController();
+    const { signal } = controller;
+    window.addEventListener("wheel", onWheel, { passive: false, signal });
+    window.addEventListener("keydown", onKey, { signal });
+    window.addEventListener("touchstart", onTouchStart, {
+      passive: true,
+      signal,
+    });
+    window.addEventListener("touchend", onTouchEnd, { passive: true, signal });
+    window.addEventListener("click", onClick, { signal });
+    window.addEventListener("focusin", onFocus, { signal });
+    window.addEventListener("scroll", onScroll, { passive: true, signal });
+    window.addEventListener("resize", onResize, { signal });
+    window.addEventListener("hashchange", onHash, { signal });
+    window.addEventListener("slide:navigate", onNavigate, { signal });
     onHash();
     return () => {
-      window.removeEventListener("wheel", onWheel);
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("touchstart", onTouchStart);
-      window.removeEventListener("touchend", onTouchEnd);
-      window.removeEventListener("hashchange", onHash);
-      window.removeEventListener("slide:navigate", onNavigate);
+      controller.abort();
+      window.clearTimeout(scrollTimer);
     };
-  }, [onSlideChange]);
+  }, [goTo, markActive]);
 
   return (
     <nav className="slide-nav" aria-label="Навигация по слайдам">
-      {slides.map(({ id, label }) => (
+      {slides.map(({ id, label }, index) => (
         <button
           type="button"
           key={id}
           className="slide-dot"
           aria-label={label}
-          aria-current={active === id ? "step" : undefined}
-          onClick={() => {
-            const index = slides.findIndex((slide) => slide.id === id);
-            activeRef.current = index;
-            setActive(id);
-            onSlideChange(index);
-            const reducedMotion = window.matchMedia(
-              "(prefers-reduced-motion: reduce)",
-            ).matches;
-            document
-              .getElementById(id)
-              ?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
-          }}
+          aria-current={active === index ? "step" : undefined}
+          onClick={() => goTo(index)}
         >
           <span aria-hidden="true" />
         </button>

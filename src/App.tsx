@@ -14,26 +14,32 @@ export function App() {
   const [demo, setDemo] = useState<DemoKind | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [slide, setSlide] = useState(0);
+  const [projectsSeen, setProjectsSeen] = useState(false);
   const [message, setMessage] = useState(DEFAULT_PROJECT_MESSAGE);
   const finishLoading = useCallback(() => setLoaded(true), []);
 
+  const changeSlide = useCallback((index: number) => {
+    setSlide(index);
+    if (index === 1) setProjectsSeen(true);
+  }, []);
+
+  // Экраны для модальных окон нужны, только когда посетитель дошёл до проектов
+  useEffect(() => {
+    if (!projectsSeen) return;
+    const timer = window.setTimeout(() => {
+      ['/projects/smartberry.webp', '/projects/learning-course.webp'].forEach(
+        (src) => {
+          const image = new Image();
+          image.decoding = 'async';
+          image.src = src;
+        },
+      );
+    }, 400);
+    return () => window.clearTimeout(timer);
+  }, [projectsSeen]);
+
   useEffect(() => {
     if (!loaded) return;
-
-    const images: HTMLImageElement[] = [];
-    const imageTimer = window.setTimeout(() => {
-      [
-        '/projects/smartberry.png',
-        '/projects/tusur-bot.jpg',
-        '/projects/tusur-miniapp.jpg',
-        '/projects/learning-course.png',
-      ].forEach((src) => {
-        const image = new Image();
-        image.decoding = 'async';
-        image.src = src;
-        images.push(image);
-      });
-    }, 400);
 
     const connection = (
       navigator as Navigator & {
@@ -56,7 +62,6 @@ export function App() {
       : undefined;
 
     return () => {
-      window.clearTimeout(imageTimer);
       if (videoTimer !== undefined) window.clearTimeout(videoTimer);
       if (video) {
         video.removeAttribute('src');
@@ -73,10 +78,10 @@ export function App() {
           Перейти к содержимому
         </a>
         <SlideBackground slide={slide} />
-        <SlideNavigation onSlideChange={setSlide} />
+        <SlideNavigation onSlideChange={changeSlide} />
         <main id='main'>
           <Hero />
-          <Projects onOpen={setDemo} />
+          <Projects loadPreviews={projectsSeen} onOpen={setDemo} />
           <About />
           <div id='contact' className='slide slide-contact' data-slide>
             <Contact message={message} onMessageChange={setMessage} />

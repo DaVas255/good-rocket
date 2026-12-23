@@ -11,7 +11,23 @@
     <meta name="theme-color" content="#191a18" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <script>
-      document.documentElement.classList.add("has-js");
+      (function () {
+        var root = document.documentElement;
+        root.classList.add("has-js");
+        // Если скрипт сайта не загрузился, убираем заставку и показываем страницу
+        function reveal() {
+          if (document.querySelector(".page-loader"))
+            root.classList.remove("has-js");
+        }
+        window.addEventListener(
+          "error",
+          function (event) {
+            if (event.target && event.target.tagName === "SCRIPT") reveal();
+          },
+          true,
+        );
+        setTimeout(reveal, 8000);
+      })();
     </script>
     <meta
       property="og:title"

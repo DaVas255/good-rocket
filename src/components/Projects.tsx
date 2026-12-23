@@ -4,7 +4,13 @@ import type { DemoKind } from '../types';
 import { ArrowIcon } from './ArrowIcon';
 import './Projects.css';
 
-export function Projects({ onOpen }: { onOpen: (kind: DemoKind) => void }) {
+type Props = {
+  // До первого показа слайда загружаем только выбранное превью
+  loadPreviews: boolean;
+  onOpen: (kind: DemoKind) => void;
+};
+
+export function Projects({ loadPreviews, onOpen }: Props) {
   const [index, setIndex] = useState(0);
   const work = works[index];
 
@@ -46,11 +52,18 @@ export function Projects({ onOpen }: { onOpen: (kind: DemoKind) => void }) {
                   key={item.kind}
                   aria-hidden={position !== index}
                 >
-                  {item.previews
-                    .slice(0, item.kind === 'wedding' ? 2 : item.previews.length)
-                    .map(({ src, alt }) => (
-                      <img key={src} src={src} alt={alt} decoding='async' />
-                    ))}
+                  {(loadPreviews || position === index) &&
+                    item.previews
+                      .slice(0, item.kind === 'wedding' ? 2 : item.previews.length)
+                      .map(({ src, alt }) => (
+                        <img
+                          key={src}
+                          src={src}
+                          alt={alt}
+                          loading='lazy'
+                          decoding='async'
+                        />
+                      ))}
                 </div>
               ))}
             </div>
