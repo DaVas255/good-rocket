@@ -17,8 +17,7 @@
   font-size: clamp(34px, 5vw, 72px);
 }
 
-.works-list button,
-.works-details {
+.works-list button {
   color: inherit;
   font: inherit;
   background: transparent;
@@ -78,12 +77,6 @@
   color: var(--accent);
   background: var(--graphite-soft);
   box-shadow: inset 3px 0 var(--accent);
-}
-
-.works-list button:focus-visible,
-.works-details:focus-visible {
-  outline: none;
-  outline-offset: -2px;
 }
 
 .works-announcement {
@@ -245,20 +238,7 @@
 }
 
 .works-details {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
   margin-top: clamp(8px, 1.5svh, 16px);
-  padding: 0 6px 0 0;
-  border: 0;
-  color: var(--accent);
-  font-size: 16px;
-}
-
-.works-details:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 
 @media (max-width: 900px) {

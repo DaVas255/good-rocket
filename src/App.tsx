@@ -3,11 +3,11 @@ import { Hero } from './components/Hero';
 import { Projects } from './components/Projects';
 import { About } from './components/About';
 import { Contact, DEFAULT_PROJECT_MESSAGE } from './components/Contact';
-import { Footer } from './components/Footer';
 import { ProjectDialog } from './components/ProjectDialog';
 import { SlideBackground } from './components/SlideBackground';
 import { PageLoader } from './components/PageLoader';
 import { SlideNavigation } from './components/SlideNavigation';
+import { reachGoal } from './analytics';
 import type { DemoKind } from './types';
 
 export function App() {
@@ -21,6 +21,11 @@ export function App() {
   const changeSlide = useCallback((index: number) => {
     setSlide(index);
     if (index === 1) setProjectsSeen(true);
+  }, []);
+
+  const openProject = useCallback((kind: DemoKind) => {
+    setDemo(kind);
+    reachGoal('project_open', { project: kind });
   }, []);
 
   // Экраны для модальных окон нужны, только когда посетитель дошёл до проектов
@@ -81,11 +86,10 @@ export function App() {
         <SlideNavigation onSlideChange={changeSlide} />
         <main id='main'>
           <Hero />
-          <Projects loadPreviews={projectsSeen} onOpen={setDemo} />
+          <Projects loadPreviews={projectsSeen} onOpen={openProject} />
           <About />
           <div id='contact' className='slide slide-contact' data-slide>
             <Contact message={message} onMessageChange={setMessage} />
-            <Footer />
           </div>
         </main>
         {demo && <ProjectDialog kind={demo} onClose={() => setDemo(null)} />}

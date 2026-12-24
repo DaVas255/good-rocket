@@ -196,7 +196,7 @@ export function ProjectDialog({
           <p className="featured-project-description">{story.description}</p>
           {(kind === "landing" || kind === "trainer") && (
             <a
-              className="featured-project-link"
+              className="action-link"
               href={
                 kind === "trainer"
                   ? "https://sonya-trainer-tomsk.ru/"
@@ -205,7 +205,8 @@ export function ProjectDialog({
               target="_blank"
               rel="noopener noreferrer"
             >
-              Посмотреть проект <ArrowIcon />
+              <span>Посмотреть проект</span>
+              <ArrowIcon />
             </a>
           )}
         </div>

@@ -70,11 +70,12 @@ export function Projects({ loadPreviews, onOpen }: Props) {
 
             <button
               type='button'
-              className='works-details'
+              className='action-link works-details'
               aria-label={`Подробнее о проекте «${work.title}»`}
               onClick={() => onOpen(work.kind)}
             >
-              Подробнее <ArrowIcon />
+              <span>Подробнее</span>
+              <ArrowIcon />
             </button>
 
             <div className='works-summaries'>
