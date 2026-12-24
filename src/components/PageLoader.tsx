@@ -1,115 +1,67 @@
-import { useRef } from "react";
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
+import { useLayoutEffect, useRef } from "react";
+import type { CSSProperties } from "react";
 
-if (typeof window !== "undefined") gsap.registerPlugin(useGSAP);
+const WORD = "goodrocket.ru";
+const MAX_WAIT = 4000;
 
+// Слово набирается на CSS ещё до загрузки скрипта. Заставка закрывается,
+// когда набор закончен и готовы шрифты, но не позже MAX_WAIT.
 export function PageLoader({ onComplete }: { onComplete: () => void }) {
-  const root = useRef<HTMLDivElement>(null);
-  const progress = useRef<HTMLSpanElement>(null);
-  const word = "goodrocket.ru";
+  const lastLetter = useRef<HTMLSpanElement>(null);
+  const fill = useRef<HTMLElement>(null);
+  const counter = useRef<HTMLSpanElement>(null);
 
-  useGSAP(
-    () => {
-      document.body.classList.add("loader-open");
-      const reducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches;
-      let finished = false;
-      const finish = () => {
-        if (finished) return;
-        finished = true;
-        onComplete();
-      };
+  useLayoutEffect(() => {
+    const html = document.documentElement;
+    let active = true;
+    let frame = 0;
+    const finish = () => {
+      if (!active) return;
+      active = false;
+      html.classList.add("has-js");
+      onComplete();
+    };
 
-      if (reducedMotion) {
-        if (progress.current) progress.current.textContent = "100";
-        gsap.set(".loader-letter", { display: "inline" });
-        const timer = window.setTimeout(finish, 650);
-        return () => {
-          window.clearTimeout(timer);
-          document.body.classList.remove("loader-open");
-        };
-      }
+    // Страницу уже показали без заставки (см. скрипт в index.html)
+    if (!html.classList.contains("has-js")) {
+      finish();
+      return;
+    }
 
-      const counter = { value: 0 };
-      const timeline = gsap.timeline({
-        defaults: { ease: "power2.out" },
-        onComplete: finish,
-      });
-      const fallback = window.setTimeout(finish, 2400);
-      const letters = gsap.utils.toArray<HTMLElement>(".loader-letter");
+    document.body.classList.add("loader-open");
+    // При prefers-reduced-motion анимации нет, ждём только шрифты
+    const typing = lastLetter.current?.getAnimations()[0];
+    let fontsReady = false;
+    const fonts = document.fonts.ready.then(() => {
+      fontsReady = true;
+    });
 
-      timeline
-        .set(".loader-letter", { display: "none" })
-        .fromTo(
-          ".loader-cursor",
-          { opacity: 0 },
-          { opacity: 1, duration: 0.12 },
-          0,
+    const tick = () => {
+      const typed = typing?.effect?.getComputedTiming();
+      const progress = typed
+        ? Math.min(1, Number(typing?.currentTime ?? 0) / Number(typed.endTime))
+        : 1;
+      const value = fontsReady ? progress : Math.min(progress, 0.9);
+      if (fill.current) fill.current.style.transform = `scaleX(${value})`;
+      if (counter.current)
+        counter.current.textContent = String(Math.round(value * 100)).padStart(
+          3,
+          "0",
         );
+      frame = requestAnimationFrame(tick);
+    };
+    tick();
 
-      letters.forEach((letter, index) => {
-        timeline.fromTo(
-          letter,
-          {
-            display: "inline",
-            opacity: 0,
-            y: "0.2em",
-            filter: "blur(6px)",
-          },
-          {
-            opacity: 1,
-            y: 0,
-            filter: "blur(0px)",
-            duration: 0.32,
-          },
-          0.16 + index * 0.085,
-        );
-      });
+    const timer = window.setTimeout(finish, MAX_WAIT);
+    Promise.all([typing?.finished, fonts]).then(finish, finish);
 
-      timeline
-        .to(
-          counter,
-          {
-            value: 100,
-            duration: 1.52,
-            ease: "power2.inOut",
-            onUpdate: () => {
-              if (progress.current) {
-                progress.current.textContent = String(
-                  Math.round(counter.value),
-                ).padStart(3, "0");
-              }
-            },
-          },
-          0,
-        )
-        .fromTo(
-          ".loader-progress-fill",
-          { scaleX: 0 },
-          { scaleX: 1, duration: 1.52, ease: "power2.inOut" },
-          0,
-        )
-        .to(
-          ".loader-cursor",
-          {
-            opacity: 0.2,
-            duration: 0.12,
-            repeat: 1,
-            yoyo: true,
-          },
-          1.55,
-        );
-
-      return () => {
-        window.clearTimeout(fallback);
-        timeline.kill();
-        document.body.classList.remove("loader-open");
-      };
-    },
-    { scope: root },
-  );
+    return () => {
+      active = false;
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+      document.body.classList.remove("loader-open");
+    };
+  }, [onComplete]);
 
   return (
     <div
@@ -117,13 +69,17 @@ export function PageLoader({ onComplete }: { onComplete: () => void }) {
       role="status"
       aria-live="polite"
       aria-label="goodrocket.ru загружается"
-      ref={root}
     >
       <div className="loader-frame">
         <div className="loader-stage">
           <p className="loader-word" aria-hidden="true">
-            {Array.from(word).map((letter, index) => (
-              <span className="loader-letter" key={`${letter}-${index}`}>
+            {Array.from(WORD).map((letter, index) => (
+              <span
+                className="loader-letter"
+                key={`${letter}-${index}`}
+                ref={index === WORD.length - 1 ? lastLetter : undefined}
+                style={{ "--i": index } as CSSProperties}
+              >
                 {letter}
               </span>
             ))}
@@ -132,10 +88,10 @@ export function PageLoader({ onComplete }: { onComplete: () => void }) {
         </div>
         <div className="loader-bottom">
           <span className="loader-progress-line" aria-hidden="true">
-            <i className="loader-progress-fill" />
+            <i className="loader-progress-fill" ref={fill} />
           </span>
           <p className="loader-progress" aria-hidden="true">
-            <span ref={progress}>000</span>
+            <span ref={counter}>000</span>
             <span>/100</span>
           </p>
         </div>

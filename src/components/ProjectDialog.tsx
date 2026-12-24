@@ -1,11 +1,64 @@
 import { useEffect, useRef, useState } from "react";
+import { ArrowIcon } from "./ArrowIcon";
+import { LaptopFrame } from "./LaptopFrame";
+import { works } from "../config/works";
 import type { DemoKind } from "../types";
 
-const projectDetails: Record<DemoKind, { title: string; type: string }> = {
-  landing: { title: "SmartBerry", type: "Игровой лендинг" },
-  telegram: { title: "Расписание ТУСУР", type: "Бот + Mini App" },
-  service: { title: "Аналитика обучения", type: "Веб-сервис" },
-};
+const projectStories = {
+  landing: {
+    heading: "Игры начинаются прямо здесь.",
+    description:
+      "Для SmartBerry создали лендинг, который знакомит со студией и собирает её игры в одном месте. Посетитель может выбрать настольную игру или головоломку и запустить её прямо на сайте.",
+  },
+  telegram: {
+    heading: "Расписание под рукой.",
+    description:
+      "Telegram-бот каждое утро присылает расписание выбранной группы. В Mini App можно посмотреть занятия и ближайшие пары, а также настроить удобное время отправки.",
+  },
+  service: {
+    heading: "Обучение в цифрах.",
+    description:
+      "Веб-приложение подключается к Moodle, получает данные об обучении и показывает статистику в графиках, сводках и таблицах.",
+  },
+  trainer: {
+    heading: "Сила в движении.",
+    description:
+      "Для персонального тренера Софии Стародубцевой создали сайт с ярким первым экраном, рассказом о спортивном опыте, форматами занятий, ценами и результатами клиентов. Посетитель может сразу перейти к записи.",
+  },
+  wedding: {
+    heading: "Приглашение, которое всегда под рукой.",
+    description:
+      "В приглашениях для гостей разместили QR-код. Он ведёт на мобильный сайт с подробной информацией о свадьбе: датой и местом, программой дня, рассадкой и анкетой о предпочтениях.",
+  },
+} satisfies Record<DemoKind, { heading: string; description: string }>;
+
+const trainerScreens = [
+  {
+    src: "/projects/trainer-home.webp",
+    alt: "Главный экран сайта Софии Стародубцевой",
+  },
+  { src: "/projects/trainer-about.webp", alt: "Раздел о тренере" },
+  {
+    src: "/projects/trainer-prices.webp",
+    alt: "Раздел с форматами занятий и ценами",
+  },
+  { src: "/projects/trainer-results.webp", alt: "Результаты клиентов" },
+  {
+    src: "/projects/trainer-contacts.webp",
+    alt: "Раздел с контактами тренера",
+  },
+] as const;
+
+const serviceScreens = [
+  {
+    src: "/projects/learning-overview.webp",
+    alt: "Дашборд Moodle Insight с показателями и графиком активности",
+  },
+  {
+    src: "/projects/learning-course.webp",
+    alt: "Аналитика курса «Базы данных»: прохождение разделов и результаты заданий",
+  },
+] as const;
 
 export function ProjectDialog({
   kind,
@@ -18,9 +71,30 @@ export function ProjectDialog({
   const videoRef = useRef<HTMLVideoElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
   const scrollYRef = useRef<number | null>(null);
-  const [serviceView, setServiceView] = useState<"overview" | "course">(
-    "overview",
-  );
+  const [serviceScreen, setServiceScreen] = useState(0);
+  const [trainerScreen, setTrainerScreen] = useState(0);
+  const [weddingScreen, setWeddingScreen] = useState(1);
+  useEffect(() => {
+    if (kind !== "service") return;
+    const timer = window.setInterval(() => {
+      setServiceScreen((current) => (current + 1) % serviceScreens.length);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [kind]);
+  useEffect(() => {
+    if (kind !== "trainer") return;
+    const timer = window.setInterval(() => {
+      setTrainerScreen((current) => (current + 1) % trainerScreens.length);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [kind]);
+  useEffect(() => {
+    if (kind !== "wedding") return;
+    const timer = window.setInterval(() => {
+      setWeddingScreen((current) => (current === 1 ? 2 : 1));
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [kind]);
   useEffect(() => {
     const element = ref.current;
     if (!openerRef.current && document.activeElement instanceof HTMLElement)
@@ -75,15 +149,12 @@ export function ProjectDialog({
     return () => motion.removeEventListener("change", syncMotion);
   }, [kind]);
 
-  const project = projectDetails[kind];
+  const project = works.find((work) => work.kind === kind);
+  const story = projectStories[kind];
   return (
     <dialog
       ref={ref}
-      className={
-        kind === "service"
-          ? "project-dialog-featured project-dialog-service"
-          : "project-dialog-featured"
-      }
+      className={`project-dialog-featured${kind === "landing" || kind === "service" || kind === "trainer" ? " project-dialog-desktop" : ""}`}
       tabIndex={-1}
       aria-labelledby="dialog-title"
       onCancel={(event) => {
@@ -102,8 +173,7 @@ export function ProjectDialog({
           onClose();
       }}
     >
-      <div className="dialog-header">
-        <span>{project.type}</span>
+      <div className="dialog-toolbar">
         <button
           className="dialog-close"
           type="button"
@@ -119,114 +189,109 @@ export function ProjectDialog({
           </svg>
         </button>
       </div>
-      {kind === "landing" ? (
-        <div className="featured-project">
-          <div className="featured-project-media">
-            <video
-              ref={videoRef}
-              src="/projects/smartberry-scroll.mp4"
-              poster="/projects/smartberry.png"
-              preload="metadata"
-              aria-label="Прокрутка сайта SmartBerry"
-              autoPlay
-              muted
-              loop
-              playsInline
-            />
-          </div>
-          <div className="featured-project-content">
-            <div>
-              <h2 id="dialog-title">Игры начинаются прямо здесь.</h2>
-            </div>
-            <div className="featured-project-description">
-              <p>
-                Для SmartBerry создали лендинг, который знакомит со студией и
-                собирает её игры в одном месте. Посетитель может выбрать
-                настольную игру или головоломку и запустить её прямо на сайте.
-              </p>
-              <a
-                className="featured-project-link"
-                href="https://smartberry.online/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Посмотреть проект <span aria-hidden="true">↗</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      ) : kind === "telegram" ? (
-        <div className="featured-project">
-          <div className="featured-project-media featured-project-media-telegram">
-            <div className="featured-project-phones">
-              <div className="featured-project-phone featured-project-phone-bot">
-                <img
-                  src="/projects/tusur-bot.jpg"
-                  alt="Сообщение бота с расписанием занятий группы"
-                />
-              </div>
-              <div className="featured-project-phone featured-project-phone-app">
-                <img
-                  src="/projects/tusur-miniapp.jpg"
-                  alt="Mini App с ближайшими занятиями группы"
-                />
-              </div>
-            </div>
-          </div>
-          <div className="featured-project-content">
-            <div>
-              <h2 id="dialog-title">Расписание под рукой.</h2>
-            </div>
-            <div className="featured-project-description">
-              <p>
-                Telegram-бот каждое утро присылает расписание выбранной группы.
-                В Mini App можно посмотреть занятия и ближайшие пары, а также
-                настроить удобное время отправки.
-              </p>
-            </div>
-          </div>
-        </div>
-      ) : (
-        <div className="featured-project">
-          <div className="featured-project-media featured-project-media-service">
-            <img
-              src={`/projects/learning-${serviceView}.svg`}
-              alt={
-                serviceView === "overview"
-                  ? "Сводка, график активности, статусы заданий и таблица курсов"
-                  : "Показатели отдельного курса, график выполнения и таблица заданий"
+      <div className="featured-project">
+        <div className="featured-project-content">
+          <p className="featured-project-type">{project?.type}</p>
+          <h2 id="dialog-title">{story.heading}</h2>
+          <p className="featured-project-description">{story.description}</p>
+          {(kind === "landing" || kind === "trainer") && (
+            <a
+              className="action-link"
+              href={
+                kind === "trainer"
+                  ? "https://sonya-trainer-tomsk.ru/"
+                  : "https://smartberry.online/"
               }
-            />
-          </div>
-          <div className="service-view-switch" aria-label="Экраны сервиса">
-            <button
-              type="button"
-              aria-pressed={serviceView === "overview"}
-              onClick={() => setServiceView("overview")}
+              target="_blank"
+              rel="noopener noreferrer"
             >
-              Общий обзор
-            </button>
-            <button
-              type="button"
-              aria-pressed={serviceView === "course"}
-              onClick={() => setServiceView("course")}
-            >
-              Отдельный курс
-            </button>
-          </div>
-          <div className="featured-project-content">
-            <div>
-              <h2 id="dialog-title">Обучение в цифрах.</h2>
-            </div>
-            <div className="featured-project-description">
-              <p>
-                Веб-приложение подключается к Moodle, получает данные об
-                обучении и показывает статистику в графиках, сводках и таблицах.
-              </p>
-            </div>
-          </div>
+              <span>Посмотреть проект</span>
+              <ArrowIcon />
+            </a>
+          )}
         </div>
-      )}
+        <div className="featured-project-media">
+          {kind === "landing" ? (
+            <LaptopFrame className="laptop--wide">
+              <video
+                ref={videoRef}
+                src="/projects/smartberry-scroll.mp4"
+                poster="/projects/smartberry.webp"
+                preload="metadata"
+                aria-label="Прокрутка сайта SmartBerry"
+                autoPlay
+                muted
+                loop
+                playsInline
+              />
+            </LaptopFrame>
+          ) : kind === "telegram" ? (
+            <div className="featured-project-phones">
+              {project?.previews.map(({ src, alt }) => (
+                <div className="featured-iphone" key={src}>
+                  <div className="featured-iphone-screen">
+                    <img src={src} alt={alt} width={1177} height={2560} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : kind === "wedding" ? (
+            <div className="featured-project-phones" aria-label="Экраны свадебного приглашения">
+              {project?.previews[0] && (
+                <div className="featured-iphone">
+                  <div className="featured-iphone-screen">
+                    <img src={project.previews[0].src} alt={project.previews[0].alt} width={379} height={820} />
+                  </div>
+                </div>
+              )}
+              {project?.previews[weddingScreen] && (
+                <div className="featured-iphone">
+                  <div className="featured-iphone-screen">
+                    <img
+                      className="featured-wedding-image"
+                      key={project.previews[weddingScreen].src}
+                      src={project.previews[weddingScreen].src}
+                      alt={project.previews[weddingScreen].alt}
+                      width={379}
+                      height={820}
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : kind === "trainer" ? (
+            <LaptopFrame className="laptop--wide">
+              <div className="featured-project-gallery">
+                <div className="featured-project-screen">
+                  {trainerScreens.map((screen, position) => (
+                    <img
+                      key={screen.src}
+                      src={screen.src}
+                      alt={screen.alt}
+                      aria-hidden={position !== trainerScreen}
+                    />
+                  ))}
+                </div>
+              </div>
+            </LaptopFrame>
+          ) : (
+            <LaptopFrame className="laptop--learning">
+              <div className="featured-project-gallery">
+                <div className="featured-project-screen featured-project-screen--service">
+                  {serviceScreens.map((screen, position) => (
+                    <img
+                      key={screen.src}
+                      src={screen.src}
+                      alt={screen.alt}
+                      aria-hidden={position !== serviceScreen}
+                    />
+                  ))}
+                </div>
+              </div>
+            </LaptopFrame>
+          )}
+        </div>
+      </div>
     </dialog>
   );
 }

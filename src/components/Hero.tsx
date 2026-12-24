@@ -14,7 +14,7 @@ export function Hero() {
             до запуска.
           </p>
           <button
-            className="hero-cta"
+            className="action-link hero-cta"
             type="button"
             onClick={() => {
               if (window.location.hash) {

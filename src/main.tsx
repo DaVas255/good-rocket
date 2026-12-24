@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { App } from "./App";
+import { initAnalytics } from "./analytics";
 import "./fonts.css";
 import "./studio.css";
 
@@ -22,6 +23,8 @@ const app = (
     <App />
   </StrictMode>
 );
+
+initAnalytics();
 
 if (root.hasChildNodes()) hydrateRoot(root, app);
 else createRoot(root).render(app);
